@@ -2343,7 +2343,7 @@ label l1_1_0716_dream:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Kagami')
-    $ bgi_push_string('"Yeah, we haven\'t been setting a good example for the underclassmen by skipping out on club activites so much."')
+    $ bgi_push_string('"Yeah, we haven\'t been setting a good example for the underclassmen by skipping out on club activities so much."')
     $ bgi_f_140()
     $ bgi_line('1-1_0716_Dream.bss', '795')
     $ bgi_push_string('yuki_000641')

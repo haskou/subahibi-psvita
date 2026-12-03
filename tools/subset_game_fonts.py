@@ -6,6 +6,10 @@ glyphs. Every displayable string comes from the game scripts or Ren'Py's
 common scripts, so the subset keeps those characters plus Latin-1 and general
 punctuation as a margin, and fails unless every requested character the
 original font covered still maps to an identical glyph advance.
+
+Story characters the font never had are added to the subset: some reuse the
+font's own lookalike, the rest are copied from Ren'Py's DejaVu Sans. The build
+fails if a story character still has no glyph, because it would show as a box.
 """
 
 from __future__ import annotations
@@ -14,9 +18,13 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 from fontTools import subset
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 from project_paths import PROJECT_ROOT, RENPY_SDK
@@ -29,6 +37,13 @@ DEFAULT_COMMON = RENPY_SDK / "renpy/common"
 FONTS = ("simhei.ttf",)
 SCRIPT_SUFFIXES = {".rpy", ".rpym"}
 MARGIN = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100)) | set(range(0x2000, 0x2070))
+FALLBACK_FONT = "DejaVuSans.ttf"
+LOOKALIKES = {
+    0x301C: 0xFF5E,  # wave dash
+    0xFF89: 0x30CE,  # half-width katakana no
+}
+ESCAPE = re.compile(r"\\\\|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})")
+IGNORED = {0xFEFF}
 
 
 def parse_args() -> argparse.Namespace:
@@ -48,11 +63,55 @@ def script_codepoints(roots: list[tuple[Path, bool]]) -> set[int]:
         if not scripts:
             raise FileNotFoundError("no Ren'Py scripts found in %s" % root)
         for path in scripts:
-            codepoints.update(ord(character) for character in path.read_text(encoding="utf-8"))
-    return {codepoint for codepoint in codepoints if codepoint >= 0x20}
+            text = path.read_text(encoding="utf-8")
+            codepoints.update(ord(character) for character in text)
+            for match in ESCAPE.finditer(text):
+                digits = match.group(1) or match.group(2)
+                if digits:
+                    codepoints.add(int(digits, 16))
+    return {codepoint for codepoint in codepoints if codepoint >= 0x20} - IGNORED
 
 
-def subset_font(path: Path, codepoints: set[int]) -> dict[str, object]:
+def add_missing_glyphs(
+    font: TTFont, fallback: TTFont, codepoints: set[int]
+) -> dict[int, str]:
+    """Give every character in codepoints a glyph, returning where it came from."""
+    cmap = font.getBestCmap()
+    fallback_cmap = fallback.getBestCmap()
+    fallback_glyphs = fallback.getGlyphSet()
+    scale = font["head"].unitsPerEm / fallback["head"].unitsPerEm
+    sources: dict[int, str] = {}
+    for codepoint in sorted(codepoints - set(cmap)):
+        lookalike = LOOKALIKES.get(codepoint)
+        if lookalike is not None:
+            name = cmap[lookalike]
+            sources[codepoint] = "U+%04X" % lookalike
+        elif codepoint in fallback_cmap:
+            source = fallback_cmap[codepoint]
+            outline = DecomposingRecordingPen(fallback_glyphs)
+            fallback_glyphs[source].draw(outline)
+            pen = TTGlyphPen(None)
+            outline.replay(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+            glyph = pen.glyph()
+            glyph.recalcBounds(font["glyf"])
+            name = "fallback%04X" % codepoint
+            font["glyf"][name] = glyph
+            width = round(fallback["hmtx"][source][0] * scale)
+            font["hmtx"][name] = (width, getattr(glyph, "xMin", 0))
+            if "vmtx" in font:
+                font["vmtx"][name] = (font["head"].unitsPerEm, 0)
+            sources[codepoint] = FALLBACK_FONT
+        else:
+            raise ValueError("no font has a glyph for story character U+%04X" % codepoint)
+        for table in font["cmap"].tables:
+            if table.isUnicode() and table.format != 14:
+                table.cmap[codepoint] = name
+    return sources
+
+
+def subset_font(
+    path: Path, codepoints: set[int], required: set[int], fallback: TTFont
+) -> dict[str, object]:
     original = TTFont(path, recalcTimestamp=False)
     original_cmap = original.getBestCmap()
     covered = codepoints & set(original_cmap)
@@ -66,9 +125,11 @@ def subset_font(path: Path, codepoints: set[int]) -> dict[str, object]:
     options.notdef_outline = True
     options.drop_tables += ["meta"]
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=covered)
+    lookalikes = {LOOKALIKES[codepoint] for codepoint in required & set(LOOKALIKES)}
+    subsetter.populate(unicodes=covered | (lookalikes & set(original_cmap)))
     font = TTFont(path, recalcTimestamp=False)
     subsetter.subset(font)
+    added = add_missing_glyphs(font, fallback, required)
 
     cmap = font.getBestCmap()
     lost = sorted(codepoint for codepoint in covered if codepoint not in cmap)
@@ -94,6 +155,7 @@ def subset_font(path: Path, codepoints: set[int]) -> dict[str, object]:
         "original_glyphs": len(original.getGlyphOrder()),
         "subset_glyphs": len(font.getGlyphOrder()),
         "codepoints": len(covered),
+        "added_glyphs": {"U+%04X" % codepoint: source for codepoint, source in added.items()},
         "bytes": path.stat().st_size,
     }
 
@@ -119,13 +181,15 @@ def update_manifest(path: Path, game: Path, names: set[str]) -> None:
 def main() -> int:
     args = parse_args()
     game = args.game.resolve()
-    shown = script_codepoints([(game, False), (args.common, True)])
+    story = script_codepoints([(game, False)])
+    shown = story | script_codepoints([(args.common, True)])
+    fallback = TTFont(args.common / FALLBACK_FONT)
     requested = shown | MARGIN
     fonts = {}
     for name in FONTS:
         path = game / name
         original_bytes = path.stat().st_size
-        result = subset_font(path, requested)
+        result = subset_font(path, requested, story, fallback)
         result["original_bytes"] = original_bytes
         cmap = TTFont(path).getBestCmap()
         result["missing_script_characters"] = [

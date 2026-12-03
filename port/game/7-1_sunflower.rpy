@@ -4555,7 +4555,7 @@ label l7_1_sunflower_079c0:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('Once I left...\n&')
+    $ bgi_push_string('Once I left...')
     $ bgi_f_140()
     $ bgi_line('7-1_SunFlower.bss', '1581')
     $ bgi_push_dword(1)

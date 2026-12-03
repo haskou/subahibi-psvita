@@ -1222,7 +1222,7 @@ label l3_07082t_zkok:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('The young attendant murmered a few words and then sat down next to Akasaka-san.')
+    $ bgi_push_string('The young attendant murmured a few words and then sat down next to Akasaka-san.')
     $ bgi_f_140()
     $ bgi_line('3_07082t_zkok.bss', '531')
     $ bgi_push_dword(1)

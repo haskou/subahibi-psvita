@@ -4096,7 +4096,7 @@ label l6_3:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Tomosane')
-    $ bgi_push_string('"But it\'ll get destroyed if we don\'t hurry up and finish before the tides comes in."')
+    $ bgi_push_string('"But it\'ll get destroyed if we don\'t hurry up and finish before the tide comes in."')
     $ bgi_f_140()
     $ bgi_line('6-3.bss', '1300')
     $ bgi_push_string('hasa_001381')

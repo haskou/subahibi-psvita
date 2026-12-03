@@ -2541,7 +2541,7 @@ label l1_2_0717:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Yuki')
-    $ bgi_push_string('"They were deleted just yesterday, so I should be able to retrieve all the important messages.')
+    $ bgi_push_string('"They were deleted just yesterday, so I should be able to retrieve all the important messages."')
     $ bgi_f_140()
     $ bgi_line('1-2_0717.bss', '1084')
     $ bgi_push_dword(1)

@@ -2096,7 +2096,7 @@ label l2_0719_kimi:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Kimika')
-    $ bgi_push_string('"I don\'t understand at all. Live and pay it back? Even though the person you commited the sin against is dead?"')
+    $ bgi_push_string('"I don\'t understand at all. Live and pay it back? Even though the person you committed the sin against is dead?"')
     $ bgi_f_140()
     $ bgi_line('2_0719_kimi.bss', '876')
     $ bgi_push_dword(1)

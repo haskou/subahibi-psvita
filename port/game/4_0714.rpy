@@ -1647,7 +1647,7 @@ label l4_0714:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string("Let's go the roof.")
+    $ bgi_push_string("Let's go to the roof.")
     $ bgi_f_140()
     $ bgi_line('4_0714.bss', '699')
     $ bgi_push_dword(1)

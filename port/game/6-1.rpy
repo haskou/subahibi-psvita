@@ -3524,7 +3524,7 @@ label l6_1_066dc:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string("Even though Hasaki didn't remember me when she saw me. It was like our first time meeting.")
+    $ bgi_push_string("Even though Hasaki didn't remember me when she saw me, it was like our first time meeting.")
     $ bgi_f_140()
     $ bgi_line('6-1.bss', '1187')
     $ bgi_push_dword(1)

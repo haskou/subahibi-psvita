@@ -52,7 +52,7 @@ label l1_1_0714_dream:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('Kagami tried to pull Takashima-san away from me, but Takashima-san was holding onto to my clothes tight. I worried that they would stretch out my sleeves at this rate.')
+    $ bgi_push_string('Kagami tried to pull Takashima-san away from me, but Takashima-san was holding onto my clothes tight. I worried that they would stretch out my sleeves at this rate.')
     $ bgi_f_140()
     $ bgi_line('1-1_0714_Dream.bss', '38')
     $ bgi_push_dword(1000)

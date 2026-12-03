@@ -593,7 +593,7 @@ label l2_0719_saviour:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Kimika')
-    $ bgi_push_string('"Do it, Ha**er Brothers! Take down Ma**o! Take down the psychiatrist who denies Ma**o-sama\'s great deeds! Rip him to pieces!')
+    $ bgi_push_string('"Do it, Ha**er Brothers! Take down Ma**o! Take down the psychiatrist who denies Ma**o-sama\'s great deeds! Rip him to pieces!"')
     $ bgi_f_140()
     $ bgi_line('2_0719_saviour.bss', '291')
     $ bgi_push_dword(1000)

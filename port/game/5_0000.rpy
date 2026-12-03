@@ -213,7 +213,7 @@ label l5_0000_000dc:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('Minkami Yuki-san... A kind old sister.')
+    $ bgi_push_string('Minakami Yuki-san... A kind old sister.')
     $ bgi_f_140()
     $ bgi_line('5_0000.bss', '100')
     $ bgi_push_dword(1)

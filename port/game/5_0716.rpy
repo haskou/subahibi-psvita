@@ -7485,7 +7485,7 @@ label l5_0716:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Hasaki')
-    $ bgi_push_string('"We don\'t have to wait till then. It should fine for us to go right now."')
+    $ bgi_push_string('"We don\'t have to wait till then. It should be fine for us to go right now."')
     $ bgi_f_140()
     $ bgi_line('5_0716.bss', '3126')
     $ bgi_push_dword(1)

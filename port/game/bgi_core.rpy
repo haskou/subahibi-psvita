@@ -1,10 +1,15 @@
 init python:
+    import re
     import time
 
     renpy.music.register_channel("music1","music")
     renpy.music.register_channel("music2","music")
     renpy.music.register_channel("music3","music")
     renpy.music.register_channel("loop_se","sfx")
+
+    # bgi_f_1a4 plays up to five voices at once, one per channel number.
+    for bgi_n in range(5):
+        renpy.music.register_channel("chorus%d" % bgi_n, "voice", loop=False)
 
     bgi_char_pos = [0] * 31
     bgi_f30x_pos = [0] * 31
@@ -18,6 +23,32 @@ init python:
     bgi_choices = []
     bgi_nvl_mode = 0
     bgi_timer = 0
+
+    # The line being built from bgi_f_140 pieces: text typed so far (already
+    # escaped), its speaker, whether some of it was displayed, and whether
+    # the playing voice belongs to the line that comes next.
+    bgi_line_text = u""
+    bgi_line_who = None
+    bgi_line_shown = False
+    bgi_line_row = -1
+    bgi_voice_hold = False
+
+    # Voices the scripts ship but never call, by (speaker, text). A table
+    # because adding calls would shift the node serials saves depend on.
+    BGI_LOST_VOICES = {
+        ("Old Man", u'"Suddenly I realized..."'): "yuki_001287a",
+        ("Old Man", u'"No one else looked at me as a child anymore."'): "yuki_001287b",
+        ("Old Man", u'"Before I knew it, I wasn\'t just an adult. I was well past that. I was downright old."'): "yuki_001287c",
+        ("Old Man", u'"...Someone like you would call me an old fart."'): "yuki_001287d",
+        ("Old Man", u'"Hahahaha..."'): "yuki_001289a",
+        ("Old Man", u'"I look old now, but back in the day, everyone was jealous of my disco moves."'): "yuki_001289b",
+        ("Old Man", u'"How about it? Wanna dance?"'): "yuki_001290a",
+        ("Male Student", u'"It was Carl Gustav Jung. The collective unconscious, right?"'): "kiyo_000004",
+        ("Male Student", u'"Like, just before you get sick, or get in an accident, you\'ll see an old lady standing at your bedside."'): "kiyo_000005",
+        ("Kiyoshi", u'"Um, Minakami-san, would you please remember it this time? We are in the same class, after all."'): "kiyo_000017",
+        ("Kiyoshi", u'"Um, we actually might need you to do something like that. We need someone strong."'): "kiyo_000044",
+        ("Male Student", u'"There\'s something there... Something... there."'): "dansib_000029",
+    }
 
     # Saves and rollback only record store names assigned after init. The
     # BGI slot tables and variables are only ever mutated in place, so the
@@ -304,6 +335,7 @@ init python:
         p1 = bgi_stack.pop()
         p1 = p1.lower()
         p1 = p1.replace('-', '_')
+        bgi_line_reset()
         renpy.call('l' + p1)
 
     def bgi_f_101():
@@ -316,13 +348,204 @@ init python:
         text = text.replace('%', '%%')
         text = text.replace('{', '{{')
         text = text.replace('[', '[[')
+        text = text.replace('<i>', '{i}').replace('</i>', '{/i}')
         return text
 
     def bgi_renpy_text_f14b(text):
+        # The translated scripts define only empty rubies, and replacing ""
+        # would put ruby tags between all characters.
         for key,value in bgi_f14b_dict.items():
-            text = text.replace(key, "{rb}%s{/rb}{rt}%s{/rt}" %(key,value))
+            if key and value:
+                text = text.replace(key, "{rb}%s{/rb}{rt}%s{/rt}" %(key,value))
         bgi_f14b_dict.clear()
         return text
+
+    def bgi_line_reset():
+        store.bgi_line_text = u""
+        store.bgi_line_who = None
+        store.bgi_line_shown = False
+        store.bgi_line_row = -1
+
+    def bgi_line_blank():
+        return not bgi_line_text.strip()
+
+    # The original page is 80 half-width cells wide, these are narrower.
+    BGI_NVL_COLS = 40
+    BGI_ADV_COLS = 52
+    BGI_NVL_MARK = unichr(0xe000)
+
+    def bgi_cells(text):
+        text = re.sub(r"(?<!\{)\{[^{}]*\}", "", text)
+        for c in u"{[%":
+            text = text.replace(c + c, c)
+        return sum(2 if ord(c) >= 0x100 else 1 for c in text if c != BGI_NVL_MARK)
+
+    def bgi_fit_row(row, cols):
+        """
+        Fits a row that places its words with spaces into the page.
+        """
+
+        # The names column of a conversation: spaces up to the next row.
+        if re.match(u'\\w+:[ \u3000]{2,}"', row, re.UNICODE):
+            return re.sub(u"[ \u3000]{8,}(%s?)(?=[^ \u3000%s])" % (BGI_NVL_MARK, BGI_NVL_MARK),
+                lambda m: u" " + m.group(1) if bgi_cells(row[:m.end()]) >= 76 else m.group(0), row)
+
+        body = row.lstrip(u" \u3000" + BGI_NVL_MARK)
+        lead = row[:len(row) - len(body)]
+        mark = BGI_NVL_MARK if BGI_NVL_MARK in lead else u""
+        pad = bgi_cells(lead)
+        width = bgi_cells(body.rstrip(u" \u3000" + BGI_NVL_MARK))
+
+        if pad < 10 or not width or pad + width <= cols:
+            return row
+
+        if width <= cols:
+            return u" " * (cols - width) + mark + body
+
+        # Too long for one row: continue below its own beginning.
+        pad = min(pad, 12)
+        rows = [u""]
+        for word in re.findall(u"[^ \u3000]+[ \u3000]*", body):
+            if rows[-1] and bgi_cells(rows[-1] + word.rstrip()) > cols - pad:
+                rows.append(u"")
+            rows[-1] += word
+        return u"\n".join(u" " * pad + (u"" if i else mark) + r for i, r in enumerate(rows))
+
+    def bgi_fit_text(done, piece):
+        cols = BGI_NVL_COLS if bgi_nvl_mode != 0 else BGI_ADV_COLS
+        rows = (done + BGI_NVL_MARK + piece).split(u"\n")
+        return u"\n".join(bgi_fit_row(r, cols) for r in rows).split(BGI_NVL_MARK)
+
+    def bgi_nvl_text(text):
+        if bgi_line_who:
+            return "{color=#00314fff}{size=+6}%s{/size}{/color} %s" % (bgi_line_who, text)
+        return text
+
+    def bgi_say(done, piece, final):
+        """
+        Displays the line: `done` at once, then `piece` typed out. A line
+        that is not final goes on without waiting for a click.
+        """
+
+        done, piece = bgi_fit_text(done, piece)
+
+        text = done
+        if piece.strip():
+            text += "{fast}" if bgi_line_shown else ""
+            if bgi_nvl_mode != 0:
+                piece = "{cps=%d}%s{/cps}" % (bgi_text_cps, piece)
+            text += piece
+        elif bgi_line_shown:
+            text += "{fast}"
+
+        if not final:
+            text += "{nw}"
+
+        if bgi_nvl_mode != 0:
+            if bgi_line_shown and nvl_list:
+                nvl_narrator.do_extend()
+            renpy.say(nvl_narrator, bgi_nvl_text(text))
+        else:
+            # Only the complete line goes to the history.
+            renpy.say(bgi_line_who, text, _call_done=final)
+
+    def bgi_show_partial():
+        """
+        Puts the unfinished ADV line on screen for the next interaction.
+        """
+
+        if bgi_nvl_mode == 0 and bgi_line_shown and not bgi_line_blank():
+            renpy.say(bgi_line_who, bgi_line_text + "{fast}", interact=False, _call_done=False)
+
+    def bgi_pause(delay=None):
+        bgi_show_partial()
+        return renpy.pause(delay)
+
+    def bgi_wait_voice():
+        """
+        Waits until the voice started by bgi_f_1a5 ends, or for a click.
+        """
+
+        if bgi_pause(1.0):
+            return
+        for i in range(120):
+            if config.skipping or not renpy.music.is_playing(channel="voice") or bgi_pause(.25):
+                return
+
+    def bgi_chorus(p3):
+        return "chorus%d" % (p3 if p3 in range(5) else 0)
+
+    def bgi_stop_sound(p1):
+        renpy.music.stop(channel=u'sound', fadeout=None)
+        renpy.music.stop(channel=bgi_chorus(p1), fadeout=None)
+
+    def bgi_sound_duration(p1):
+        return max(renpy.music.get_duration(channel=u'sound'), renpy.music.get_duration(channel=bgi_chorus(p1)))
+
+    def bgi_newline():
+        if bgi_nvl_mode != 0 or bgi_line_text:
+            store.bgi_line_text = bgi_line_text + u"\n"
+
+    def bgi_text_row(row):
+        # bgi_f_146 moves the cursor; lines spoken at once use a row each.
+        if bgi_nvl_mode == 0 and not bgi_line_blank() and row > bgi_line_text.count("\n"):
+            store.bgi_line_text = bgi_line_text + u"\n"
+        return row
+
+    def bgi_text_cell(row):
+        # bgi_f_147 moves the cursor to a row and column of the page. Going
+        # down starts a new row, except inside one person's open quote,
+        # where the pieces of a sentence were scattered over the page.
+        text = bgi_line_text.rstrip(" ")
+        scattered = bgi_line_who and text.count('"') % 2
+        if row > bgi_line_row and not scattered and text.strip(u'" \u3000\n') and not text.endswith("\n"):
+            store.bgi_line_text = bgi_line_text + u"\n"
+        store.bgi_line_row = row
+        return row
+
+    def bgi_set_mode(mode):
+        bgi_line_reset()
+        return mode
+
+    bgi_nvl_clear_base = nvl_clear
+
+    def nvl_clear():
+        # bgi_f_141 clears the page. An ADV line that never got its final
+        # piece would go away unread, so it waits for a click here.
+        if bgi_nvl_mode == 0 and bgi_line_shown and not bgi_line_blank():
+            bgi_say(bgi_line_text.rstrip(), u"", True)
+            store.bgi_voice_hold = False
+        bgi_line_reset()
+        bgi_nvl_clear_base()
+
+    def bgi_voice_interact():
+        """
+        Ren'Py stops the voice at each interaction that does not start one.
+        Keeps it playing over the pauses and pieces of a single line.
+        """
+
+        if renpy.get_mode() in (None, "with") or getattr(renpy.context(), "_menu", False):
+            return
+
+        if _voice.play:
+            store.bgi_voice_hold = True
+        elif bgi_voice_hold:
+            voice_sustain()
+
+    # Before Ren'Py's own voice_interact.
+    config.start_interact_callbacks.insert(0, bgi_voice_interact)
+    config.fast_skipping_callbacks.insert(0, bgi_voice_interact)
+
+    def bgi_empty_window():
+        # While the window is shown without dialogue, show the text that
+        # belongs there instead of an empty box.
+        if bgi_nvl_mode != 0:
+            if nvl_list:
+                nvl_show_core()
+        else:
+            bgi_show_partial()
+
+    config.empty_window = bgi_empty_window
 
     def bgi_f_140():
         bgi_clean_cache()
@@ -333,26 +556,39 @@ init python:
         p2 = bgi_stack.pop()
         p1 = bgi_stack.pop()
 
-        p5 = bgi_renpy_text_f14b(bgi_renpy_text_refine(p5))
+        if (p4, p5) in BGI_LOST_VOICES and not _voice.play:
+            voice('audio/' + BGI_LOST_VOICES[p4, p5] + '.ogg')
 
-        if bgi_nvl_mode == 0:
-            if p4 != 0:
-                renpy.say(p4,p5)
-            else:
-                renpy.say(None,p5)
+        # Speech without any words still needs something to read.
+        if p2 != 0 and bgi_line_blank() and (p4 or '"' in p5) and not p5.strip(u'" \u3000\n'):
+            p5 = u'"..."'
+
+        piece = bgi_renpy_text_f14b(bgi_renpy_text_refine(p5))
+
+        if p4:
+            store.bgi_line_who = p4
+
+        done = bgi_line_text
+        store.bgi_line_text = done + piece
+
+        if p2 == 0:
+            # The line goes on in the next bgi_f_140.
+            # A lone opening quote waits for its words.
+            if piece.strip(u'" \u3000\n'):
+                bgi_say(done, piece, False)
+                store.bgi_line_shown = True
+            return
+
+        if bgi_line_blank():
+            # Nothing to read: wait for the click without an empty box.
+            renpy.pause()
         else:
+            if not piece.strip():
+                done = done.rstrip()
+            bgi_say(done, piece.rstrip(), True)
 
-            p5 = '{cps=%d}%s{/cps}' %(bgi_text_cps,p5)
-            if p2 == 0:
-                p5 = p5 + '{nw}'
-
-            if p4 != 0:
-                renpy.say(nvl_narrator,"{color=#00314fff}{size=+6}%s{/size}{/color} %s" %(p4,p5))
-            else:
-                renpy.say(nvl_narrator,"%s" % p5)
-
-
-
+        bgi_line_reset()
+        store.bgi_voice_hold = False
 
     def bgi_f_164():
         bgi_choices.clear()

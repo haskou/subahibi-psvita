@@ -8618,7 +8618,7 @@ label l4_0712_10c14:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('There was something that I had to do...\n&')
+    $ bgi_push_string('There was something that I had to do...')
     $ bgi_f_140()
     $ bgi_line('4_0712.bss', '3777')
     $ bgi_push_dword(1)

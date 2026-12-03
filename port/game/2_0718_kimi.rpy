@@ -677,7 +677,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '293')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do1')
+    $ bgi_push_string('iron_do1')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '294')
     $ bgi_push_dword(1000)
@@ -783,7 +783,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '338')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_re')
+    $ bgi_push_string('iron_re')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '339')
     $ bgi_push_dword(1000)
@@ -845,7 +845,7 @@ label l2_0718_kimi:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Kimika')
-    $ bgi_push_string('"Six stories! Let\'s go the edges of space, my savior!"')
+    $ bgi_push_string('"Six stories! Let\'s go to the edges of space, my savior!"')
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '367')
     $ bgi_push_string('kimi_000541')
@@ -859,7 +859,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '373')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_mi')
+    $ bgi_push_string('iron_mi')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '374')
     $ bgi_push_dword(1000)
@@ -894,7 +894,7 @@ label l2_0718_kimi:
     call bgi_f_358
     $ bgi_line('2_0718_kimi.bss', '389')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_fa')
+    $ bgi_push_string('iron_fa')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '390')
     $ bgi_push_dword(1000)
@@ -912,7 +912,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '399')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_so')
+    $ bgi_push_string('iron_so')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '400')
     $ bgi_push_dword(1000)
@@ -955,7 +955,7 @@ label l2_0718_kimi:
     call bgi_f_288
     $ bgi_line('2_0718_kimi.bss', '420')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_ra')
+    $ bgi_push_string('iron_ra')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '423')
     $ bgi_push_dword(1)
@@ -966,7 +966,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '425')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_si')
+    $ bgi_push_string('iron_si')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '428')
     $ bgi_push_dword(1)
@@ -977,7 +977,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '430')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do2')
+    $ bgi_push_string('iron_do2')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '433')
     $ bgi_push_dword(1)
@@ -1008,7 +1008,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '444')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do1')
+    $ bgi_push_string('iron_do1')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '447')
     $ bgi_push_string('taku_003693')
@@ -1022,7 +1022,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '452')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_mi')
+    $ bgi_push_string('iron_mi')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '455')
     $ bgi_push_string('kimi_000544')
@@ -1036,7 +1036,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '460')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_so')
+    $ bgi_push_string('iron_so')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '463')
     $ bgi_push_string('taku_003694')
@@ -1137,7 +1137,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '505')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do2')
+    $ bgi_push_string('iron_do2')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '507')
     $ bgi_push_string('taku_003695')
@@ -1249,7 +1249,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '552')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_ra')
+    $ bgi_push_string('iron_ra')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '554')
     $ bgi_push_string('kimi_000550')
@@ -1283,7 +1283,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '567')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_si')
+    $ bgi_push_string('iron_si')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '569')
     $ bgi_push_string('kimi_000552')
@@ -1337,7 +1337,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '590')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do2')
+    $ bgi_push_string('iron_do2')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '593')
     $ bgi_push_dword(1)
@@ -1375,7 +1375,7 @@ label l2_0718_kimi:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Takuji')
-    $ bgi_push_string('"Hey, wait, this is like the Tower of Babel.')
+    $ bgi_push_string('"Hey, wait, this is like the Tower of Babel."')
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '608')
     $ bgi_push_string('kimi_000556')
@@ -1389,7 +1389,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '613')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_fa')
+    $ bgi_push_string('iron_fa')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '615')
     $ bgi_push_string('taku_003702')
@@ -1443,7 +1443,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '636')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_so')
+    $ bgi_push_string('iron_so')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '638')
     $ bgi_push_string('kimi_000560')
@@ -1487,7 +1487,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '655')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do1')
+    $ bgi_push_string('iron_do1')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '657')
     $ bgi_push_string('kimi_000563')
@@ -1541,7 +1541,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '680')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_do2')
+    $ bgi_push_string('iron_do2')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '681')
     $ bgi_push_dword(1000)
@@ -1565,7 +1565,7 @@ label l2_0718_kimi:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('Naturally, her baton was bent in several places')
+    $ bgi_push_string('Naturally, her baton was bent in several places.')
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '691')
     $ bgi_push_dword(1)
@@ -1597,7 +1597,7 @@ label l2_0718_kimi:
     $ bgi_f_140()
     $ bgi_line('2_0718_kimi.bss', '702')
     $ bgi_push_dword(128)
-    $ bgi_push_string('Iron_so')
+    $ bgi_push_string('iron_so')
     call bgi_f_1a1
     $ bgi_line('2_0718_kimi.bss', '704')
     $ bgi_push_string('kimi_000568')

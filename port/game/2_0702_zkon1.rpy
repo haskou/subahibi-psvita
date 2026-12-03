@@ -1816,7 +1816,7 @@ label l2_0702_zkon1:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Takuji')
-    $ bgi_push_string('"Ah, sorry, sorry. I\'ll dry them over here and then give them to you.')
+    $ bgi_push_string('"Ah, sorry, sorry. I\'ll dry them over here and then give them to you."')
     $ bgi_f_140()
     $ bgi_line('2_0702_zkon1.bss', '736')
     $ bgi_push_string('zaku_000966')

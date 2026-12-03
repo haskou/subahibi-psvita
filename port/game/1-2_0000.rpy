@@ -566,7 +566,7 @@ label l1_2_0000_00e88:
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('And lying over it, there was an oppressive sky of the deepest blue.')
+    $ bgi_push_string('And lying over it, there was an oppressive sky of the deepest blue. ')
     $ bgi_f_140()
     $ bgi_line('1-2_0000.bss', '201')
     $ bgi_push_dword(1)

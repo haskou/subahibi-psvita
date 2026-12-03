@@ -145,11 +145,11 @@ label bgi_f_0f4:
 label bgi_f_110:
     if bgi_nvl_mode == 0:
         $ p1 = bgi_stack.pop()
-        $ renpy.pause(p1/1000.0)
+        $ bgi_pause(p1/1000.0)
     else:
         nvl show
         $ p1 = bgi_stack.pop()
-        $ renpy.pause(p1/1000.0)
+        $ bgi_pause(p1/1000.0)
     return
 
 label bgi_f_111:
@@ -162,7 +162,7 @@ label bgi_f_112:
 
 label bgi_f_113:
     $ p1 = bgi_stack.pop()
-    $ renpy.pause(p1/1000.0)
+    $ bgi_pause(p1/1000.0)
     return
 
 label bgi_f_114:
@@ -217,9 +217,9 @@ label bgi_f_141:
 
 label bgi_f_142:
     if bgi_nvl_mode == 0:
-        $ renpy.say(None,"\n{nw}")
+        $ bgi_newline()
     else:
-        $ renpy.say(nvl_narrator,"\n{nw}")
+        $ bgi_newline()
     return
 
 label bgi_f_143:
@@ -243,13 +243,13 @@ label bgi_f_145:
 
 label bgi_f_146:
     $ p2 = bgi_stack.pop()
-    $ p1 = bgi_stack.pop()
+    $ p1 = bgi_text_row(bgi_stack.pop())
     return
 
 label bgi_f_147:
     $ p3 = bgi_stack.pop()
     $ p2 = bgi_stack.pop()
-    $ p1 = bgi_stack.pop()
+    $ p1 = bgi_text_cell(bgi_stack.pop())
     return
 
 label bgi_f_14b:
@@ -286,9 +286,9 @@ label bgi_f_158:
     $ p1 = bgi_stack.pop()
     if p1:
         $ _window_show(auto=False)
-        $ bgi_nvl_mode = 1
+        $ bgi_nvl_mode = bgi_set_mode(1)
     else:
-        $ bgi_nvl_mode = 0
+        $ bgi_nvl_mode = bgi_set_mode(0)
     return
 
 label bgi_f_15e:
@@ -313,7 +313,7 @@ label bgi_f_180:
 label bgi_f_184:
     $ p1 = bgi_stack.pop()
     $ bgi_chan = bgi_make_music_channel(p1)
-    $ renpy.pause(bgi_trans_time)
+    $ bgi_pause(bgi_trans_time)
     $ renpy.music.stop(channel=bgi_chan)
     return
 
@@ -327,7 +327,7 @@ label bgi_f_185:
     $ bgi_chan = bgi_make_music_channel(p3)
     $ renpy.music.stop(channel=bgi_chan,fadeout=bgi_trans_time)
     if p1:
-        $ renpy.pause(bgi_trans_time)
+        $ bgi_pause(bgi_trans_time)
     return
 
 label bgi_f_186:
@@ -415,12 +415,12 @@ label bgi_f_1a1:
 
 label bgi_f_1a2:
     $ p1 = bgi_stack.pop()
-    $ renpy.music.stop(channel=u'sound', fadeout=None)
+    $ bgi_stop_sound(p1)
     return
 
 label bgi_f_1a3:
     $ p1 = bgi_stack.pop()
-    $ renpy.pause(renpy.music.get_duration(channel=u'sound'))
+    $ bgi_pause(bgi_sound_duration(p1))
     return
 
 label bgi_f_1a4:
@@ -429,7 +429,7 @@ label bgi_f_1a4:
     $ p2 = bgi_stack.pop()
     $ p1 = bgi_stack.pop()
 
-    $ renpy.music.play('audio/' + p2 + '.ogg', channel=u'sound', relative_volume=p1/128.0)
+    $ renpy.music.play('audio/' + p2 + '.ogg', channel=bgi_chorus(p3 if bgi_sakura != 1 else 0), relative_volume=p1/128.0)
     return
 
 label bgi_f_1a5:
@@ -444,7 +444,7 @@ label bgi_f_1a6:
 
 label bgi_f_1a7:
     $ p1 = bgi_stack.pop()
-    $ renpy.pause(1.0)
+    $ bgi_wait_voice()
     return
 
 label bgi_f_1a8:
@@ -663,7 +663,7 @@ label bgi_f_248:
 
     $ renpy.show(bgi_img,tag='30',at_list=[bgitrans_f_248(bgi_trans_time,bgi_x1,bgi_x2,bgi_y1,bgi_y2)],zorder=0)
     if p1:
-        $ renpy.pause(bgi_trans_time)
+        $ bgi_pause(bgi_trans_time)
 
     return
 
@@ -954,7 +954,7 @@ label bgi_f_2c8:
     if p7:
         $ renpy.show(name=bgi_img,at_list=[bgitrans_f_2c8(bgi_trans_time,bgi_x2,bgi_y2)],tag=bgi_tag)
     if p1:
-        $ renpy.pause(bgi_trans_time)
+        $ bgi_pause(bgi_trans_time)
 
     $ renpy.hide(name=bgi_tag)
     return
@@ -1051,7 +1051,7 @@ label bgi_f_300:
     $ renpy.show(name=bgi_img,at_list=[bgitrans_f_300_2(bgi_trans_time,bgi_f30x_pos[p16]["xanchor"],bgi_f30x_pos[p16]["yanchor"],bgi_x,bgi_y,bgi_z2,bgi_alpha)],tag=bgi_tag,zorder=bgi_zorder,layer='f30x')
 
     if p1:
-        $ renpy.pause(bgi_trans_time)
+        $ bgi_pause(bgi_trans_time)
 
     return
 
@@ -1317,7 +1317,7 @@ label bgi_f_393:
 
     $ renpy.show_layer_at(at_list=[bgitrans_f_393(bgi_trans_time)],layer='master')
     if p1:
-        $ renpy.pause(bgi_trans_time)
+        $ bgi_pause(bgi_trans_time)
     return
 
 label bgi_f_394:
@@ -1376,7 +1376,7 @@ label bgi_f_3f1:
     $ p1 = bgi_stack.pop()
 
     $ renpy.show_layer_at(at_list=[Move((p1*15, p2*10), (-15*p1, -10*p2), .125, bounce=True, repeat=True, delay=.475)],layer='master')
-    $ renpy.pause(0.5)
+    $ bgi_pause(0.5)
     show layer master:
         xoffset 0
         yoffset 0

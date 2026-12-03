@@ -1421,7 +1421,7 @@ label l2_0702_zktr:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('I knew she was an incredibly perverted girl, but I felt like I had been saved when she said she were still a virgin.')
+    $ bgi_push_string('I knew she was an incredibly perverted girl, but I felt like I had been saved when she said she was still a virgin.')
     $ bgi_f_140()
     $ bgi_line('2_0702_zktr.bss', '601')
     $ bgi_push_dword(1)

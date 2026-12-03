@@ -273,7 +273,7 @@ label l1_1_0719_dream:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Yuki')
-    $ bgi_push_string('Yep. It makes you look like you\'re covered in blood."')
+    $ bgi_push_string('"Yep. It makes you look like you\'re covered in blood."')
     $ bgi_f_140()
     $ bgi_line('1-1_0719_Dream.bss', '86')
     $ bgi_push_dword(1)

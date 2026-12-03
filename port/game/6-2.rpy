@@ -2492,7 +2492,7 @@ label l6_2:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Tomosane')
-    $ bgi_push_string('"Hey, don\'t ask me. I don\'t know what to tell you.')
+    $ bgi_push_string('"Hey, don\'t ask me. I don\'t know what to tell you."')
     $ bgi_f_140()
     $ bgi_line('6-2.bss', '965')
     $ bgi_push_dword(1)

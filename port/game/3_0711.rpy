@@ -1454,7 +1454,7 @@ label l3_0711:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Zakuro')
-    $ bgi_push_string('"Um... It\'s says, \'On Learned Ignorance\'..."')
+    $ bgi_push_string('"Um... It says, \'On Learned Ignorance\'..."')
     $ bgi_f_140()
     $ bgi_line('3_0711.bss', '519')
     $ bgi_push_dword(1)

@@ -3298,7 +3298,7 @@ label l3_0799:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Kimika')
-    $ bgi_push_string('"Mm... Mm...')
+    $ bgi_push_string('"Mm... Mm..."')
     $ bgi_f_140()
     $ bgi_line('3_0799.bss', '1158')
     $ bgi_push_dword(1)

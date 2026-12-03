@@ -26,7 +26,7 @@ label l1_1_0719_yk_tk:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string("What'd happened?")
+    $ bgi_push_string("What happened?")
     $ bgi_f_140()
     $ bgi_line('1-1_0719_yk-tk.bss', '23')
     $ bgi_push_dword(1)

@@ -478,7 +478,7 @@ label l3_0799_zk_km:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_string('Kimika')
-    $ bgi_push_string('"Mm... Mm...')
+    $ bgi_push_string('"Mm... Mm..."')
     $ bgi_f_140()
     $ bgi_line('3_0799_zk-km.bss', '190')
     $ bgi_push_dword(1)

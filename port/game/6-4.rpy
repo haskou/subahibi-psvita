@@ -146,7 +146,7 @@ label l6_4:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('That was be the last message I received from my father.')
+    $ bgi_push_string('That was the last message I received from my father.')
     $ bgi_f_140()
     $ bgi_line('6-4.bss', '83')
     $ bgi_push_dword(1)

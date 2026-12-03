@@ -468,7 +468,7 @@ label l3_0704:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('There were unfamiliar words printed in book he held up in front of me.')
+    $ bgi_push_string('There were unfamiliar words printed in the book he held up in front of me.')
     $ bgi_f_140()
     $ bgi_line('3_0704.bss', '228')
     $ bgi_push_dword(1)

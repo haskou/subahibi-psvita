@@ -4261,7 +4261,7 @@ label l3_0703:
     $ bgi_push_dword(1)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_string('An dreary black shadow that stretches into the infinite.')
+    $ bgi_push_string('A dreary black shadow that stretches into the infinite.')
     $ bgi_f_140()
     $ bgi_line('3_0703.bss', '1729')
     call bgi_f_142
