@@ -244,7 +244,9 @@ def walkdir(dir): # @ReservedAssignment
 # SUBAHIBI-VITA PATCH: scandirfiles() discards every cache/ and saves/
 # entry, but walkdir() still lists them and stats each one. The game ships
 # ~125 per-module bytecode caches in cache/, so the startup scan skips those
-# directories at the top of each search path.
+# directories at the top of each search path. A stat is slow on the memory
+# card, so names with an extension are taken as files without asking for it:
+# no directory of the game or of renpy/common has one (the build checks it).
 SCAN_SKIPPED_DIRS = ("cache", "saves")
 
 
@@ -263,7 +265,7 @@ def walkdir(dir, skip=()): # @ReservedAssignment
         except:
             continue
 
-        if os.path.isdir(dir + "/" + i):
+        if ("." not in i) and os.path.isdir(dir + "/" + i):
             if i in skip:
                 continue
 
@@ -284,6 +286,92 @@ def walkdir(dir, skip=()): # @ReservedAssignment
     ),
 )
 
+READ_ONCE_REPLACEMENTS = (
+    (
+        "import hashlib\nimport os\nimport imp\n",
+        "import hashlib\nimport io\nimport os\nimport imp\nimport zipfile\n",
+    ),
+    (
+        '''\
+            with renpy.loader.load(fn) as f:
+                for slot in [ 2, 1 ]:
+''',
+        '''\
+            # SUBAHIBI-VITA PATCH: see load_appropriate_file().
+            with (io.BytesIO(filedata) if filedata is not None else renpy.loader.load(fn)) as f:
+                for slot in [ 2, 1 ]:
+''',
+    ),
+    (
+        '''\
+    def load_file(self, dir, fn): # @ReservedAssignment
+''',
+        '''\
+    script_bundle = None
+
+    def load_script_bundle(self):
+        """
+        Reads all startup scripts at once, as "game/options.rpyc": data.
+        """
+
+        self.script_bundle = { }
+
+        try:
+            with open(os.path.join(renpy.config.gamedir, SCRIPT_BUNDLE), "rb") as f:
+                bundle = zipfile.ZipFile(io.BytesIO(f.read()))
+            for name in bundle.namelist():
+                self.script_bundle[name] = bundle.read(name)
+        except Exception:
+            pass
+
+    def load_file(self, dir, fn, filedata=None): # @ReservedAssignment
+''',
+    ),
+    (
+        '''\
+        # This can only be a .rpyc file, since we're loading it
+        # from an archive.
+        if dir is None:
+
+            rpyfn
+'''.rstrip("\n"),
+        '''\
+        # SUBAHIBI-VITA PATCH: the game ships compiled scripts only. The
+        # stock code stats each script five times and opens it twice, once
+        # for its digest and once for its contents. Opening a file takes
+        # about 20 ms on the Vita, so the startup scripts come from a single
+        # bundle, and any other script is read once.
+        filedata = None
+
+        if (dir is not None) and not renpy.game.args.compile:
+            if self.script_bundle is None:
+                self.load_script_bundle()
+
+            filedata = self.script_bundle.pop(os.path.basename(dir) + "/" + fn + compiled, None)
+
+            if filedata is None:
+                try:
+                    with open(dir + "/" + fn + compiled, "rb") as f:
+                        filedata = f.read()
+                except (IOError, OSError):
+                    filedata = None
+
+        if filedata is not None:
+
+            lastfn = dir + "/" + fn + compiled
+            data, stmts = self.load_file(dir, fn + compiled, filedata)
+            digest = filedata[-hashlib.md5().digest_size:]
+            self.backup_list.append((dir + "/" + fn + source, digest))
+
+        # This can only be a .rpyc file, since we're loading it
+        # from an archive.
+        elif dir is None:
+
+            rpyfn
+'''.rstrip("\n"),
+    ),
+)
+
 MODULE_BYTECODE_REPLACEMENTS = (
     (
         '''\
@@ -292,7 +380,9 @@ BYTECODE_FILE = "cache/bytecode.rpyb"
         '''\
 BYTECODE_FILE = "cache/bytecode.rpyb"
 
-# SUBAHIBI-VITA PATCH: per-module bytecode caches, written at build time.
+# SUBAHIBI-VITA PATCH: a copy of all scripts loaded at startup, and
+# per-module bytecode caches. Both are written at build time.
+SCRIPT_BUNDLE = "cache/scripts.zip"
 MODULE_BYTECODE_FILE = "cache/bytecode-%s.rpyb"
 ''',
     ),
@@ -356,7 +446,7 @@ PATCHES = (
     },
     {
         "member": "renpy/loader.pyo",
-        "purpose": "defer audio archive indexing; skip cache/ and saves/ in the startup scan",
+        "purpose": "defer audio archive indexing; skip cache/, saves/ and file stats in the startup scan",
         "source": "renpy/loader.py",
         "replacements": LAZY_AUDIO_REPLACEMENTS + SKIP_CACHE_SCAN_REPLACEMENTS,
         "keep_original": ("check_autoreload",),
@@ -366,12 +456,12 @@ PATCHES = (
     },
     {
         "member": "renpy/script.pyo",
-        "purpose": "load lazy module bytecode from per-module caches",
+        "purpose": "load lazy module bytecode from per-module caches; read each script once",
         "source": "renpy/script.py",
-        "replacements": MODULE_BYTECODE_REPLACEMENTS,
+        "replacements": READ_ONCE_REPLACEMENTS + MODULE_BYTECODE_REPLACEMENTS,
         "keep_original": (),
         "noop": (),
-        "present": (b"cache/bytecode-%s.rpyb",),
+        "present": (b"cache/bytecode-%s.rpyb", b"cache/scripts.zip"),
         "absent": (),
     },
 )
@@ -557,6 +647,19 @@ def build_members(runtime_zip: Path, temporary: Path) -> dict[str, bytes]:
     return members
 
 
+def write_script_bundle(staging: Path) -> int:
+    """Copies the startup scripts to one file, see load_script_bundle()."""
+    paths = []
+    for root in (staging / "game", staging / "renpy/common"):
+        paths += root.glob("*.rpyc")
+    paths.append(staging / "renpy/common/_errorhandling.rpymc")
+    with zipfile.ZipFile(staging / "game/cache/scripts.zip", "w") as bundle:
+        for path in sorted(paths):
+            info = zipfile.ZipInfo(path.parent.name + "/" + path.name)
+            bundle.writestr(info, path.read_bytes())
+    return len(paths)
+
+
 def rewrite_zip(archive: Path, members: dict[str, bytes]) -> None:
     temporary = archive.with_suffix(".zip.tmp")
     replaced = set()
@@ -586,11 +689,18 @@ def main() -> int:
         if not required.is_file():
             raise FileNotFoundError(required)
 
+    # The patched startup scan takes every name with a dot as a file.
+    for root in (staging / "game", staging / "renpy/common"):
+        for path in root.rglob("*"):
+            if path.is_dir() and "." in path.name:
+                raise RuntimeError("directory name with a dot: %s" % path)
+
     original_zip_hash = sha256(runtime_zip)
     original_eboot_hash = sha256(eboot)
     with tempfile.TemporaryDirectory(prefix="renpy-vita-runtime-") as temporary_name:
         members = build_members(runtime_zip, Path(temporary_name))
     rewrite_zip(runtime_zip, members)
+    bundled = write_script_bundle(staging)
     if sha256(eboot) != original_eboot_hash:
         raise RuntimeError("eboot.bin changed unexpectedly")
     patched_zip_hash = sha256(runtime_zip)
@@ -600,6 +710,7 @@ def main() -> int:
         print("patched %s: %s" % (patch["member"], patch["purpose"]))
     print("source python27.zip SHA-256: %s" % original_zip_hash)
     print("patched python27.zip SHA-256: %s" % patched_zip_hash)
+    print("startup scripts bundled: %d" % bundled)
     print("eboot.bin unchanged: yes")
 
     manifest_path = staging.parent / "VITA_STAGING_MANIFEST.json"

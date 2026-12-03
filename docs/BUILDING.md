@@ -87,7 +87,9 @@ The build:
 11. patches the runtime's `lib/python27.zip` in one pass
     (`tools/patch_vita_runtime.py`): a no-op NVIDIA probe in the Vita `core`;
     deferred external audio RPA indexing, which the game may also start from
-    its own thread, and no startup scan of `cache/` and `saves/` in `loader`;
+    its own thread, and no startup scan of `cache/` and `saves/`, nor a stat of
+    each file, in `loader`; startup scripts read from one bundle
+    (`game/cache/scripts.zip`, written in the same step) in `script`;
     and per-module bytecode caches in `script` (modules without one, such as
     Ren'Py's `_errorhandling`, keep using the startup cache);
 12. packs images and audio from `build/game/` into three RPA-3.0 archives;

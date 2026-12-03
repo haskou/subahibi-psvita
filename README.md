@@ -94,16 +94,16 @@ page with L / R.
 ## Startup time
 
 On a real Vita, the instrumented startup phases before GLES renderer
-initialization take 15.1–15.8 seconds. Most of this work is repeated for every
-new process, so later launches are not instant, and a black screen during
-initialization is expected.
+initialization take about 12.0 seconds, or 10.3 when the game was
+just closed. Most of this work is repeated for every new process, so later
+launches are not instant, and a black screen during initialization is expected.
 
 | Phase | Time |
 |---|---|
-| Loading error handling | 0.58 s |
-| Loading script | 3.73–3.78 s |
-| Loader init | 2.00–2.07 s |
-| Early init | 0.43–1.10 s |
+| Loading error handling | 0.66 s |
+| Loading script | 1.65 s |
+| Loader init | 0.96–1.01 s |
+| Early init | 0.08–1.13 s |
 | Screen phases, first launch after install | 0.38 s |
 | First main menu frame | 0.35 s |
 | Main menu music lookup | 0.056 s |
@@ -119,7 +119,10 @@ What keeps it down:
   The same thread loads the main menu background, so the first menu frame does
   not decode it while the menu music is looked up.
 - Each story chapter has its own bytecode cache, loaded when the chapter is
-  entered; launch unpickles only the startup scripts.
+  entered; launch unpickles only the startup scripts, which are read from a
+  single file (`game/cache/scripts.zip`).
+- The startup scan takes names with an extension as files instead of asking the
+  memory card about each one.
 - The shipped screen cache is valid for the Vita runtime, so the first launch
   after an installation does not rewrite it.
 - A 16 KB subset of `simhei.ttf` replaces the 9.8 MB font, unused
