@@ -1,4 +1,16 @@
-# Subahibi PS Vita
+<h1 align="center">Subahibi PS Vita</h1>
+
+<p align="center">
+  <img src="docs/images/ps-vita.jpg" alt="Subahibi running on a PS Vita" width="100%">
+</p>
+
+<p align="center">
+  <em>Wonderful Everyday Down the Rabbit-Hole</em>, in English, on your PS Vita.<br>
+  <a href="https://github.com/haskou/subahibi-psvita/releases/latest"><strong>Download</strong></a>
+  · <a href="docs/INSTALLING.md">Install</a>
+  · <a href="#controls">Controls</a>
+  · <a href="#build">Build</a>
+</p>
 
 PS Vita port of *Wonderful Everyday Down the Rabbit-Hole* using the prebuilt
 RenPy-Vita 7 runtime. The port includes editable English compatibility sources,
