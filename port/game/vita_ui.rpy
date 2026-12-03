@@ -340,6 +340,75 @@ init 900 python:
 
     config.label_callback = vita_label_callback
 
+    # BGI scripts show images from Python, which Ren'Py's prediction cannot
+    # see, so each new image was decoded in the frame that shows it. While the
+    # player reads, look ahead in the script for the next images that are not
+    # in the cache and queue them for loading. This runs as an expensive
+    # prediction: only once nothing is being typed or animated. Ren'Py still
+    # enforces the Vita's 100 MB image cache limit.
+    VITA_PRELOAD_IMAGES = 2
+    VITA_PRELOAD_NODES = 120
+    VITA_PRELOAD_LABELS = frozenset("bgi_f_" + i for i in (
+        "240", "241", "248", "280", "281", "2c0", "2c2", "2c4", "2c6", "300"))
+    vita_preload_push = re.compile(r"bgi_push_string\('([^'\\]+)'\)")
+
+    def vita_upcoming_images(node, stack):
+        """Yield the names of the images shown after node, in script order."""
+        strings = []
+        stack = list(stack)
+        for i in range(VITA_PRELOAD_NODES):
+            kind = type(node).__name__
+            if kind == "Return":
+                if not stack:
+                    return
+                node = renpy.game.script.lookup(stack.pop())
+                continue
+            if kind == "Python":
+                source = node.code.source
+                if "bgi_jmp" in source or "bgi_f_0f0" in source:
+                    return
+                if "bgi_push_" in source:
+                    strings.extend(vita_preload_push.findall(source))
+                elif "bgi_f_" in source:
+                    strings = []
+            elif kind == "Call":
+                if not node.expression and node.label in VITA_PRELOAD_LABELS:
+                    for name in strings:
+                        yield name.lower()
+                strings = []
+            elif kind in ("If", "Jump", "Menu", "While"):
+                return
+            node = node.next
+            if node is None:
+                return
+
+    def vita_preload_images():
+        try:
+            context = renpy.game.context()
+            if getattr(renpy.context(), "_menu", False) or not context.current:
+                return False
+            cache = renpy.display.im.cache
+            budget = VITA_PRELOAD_IMAGES
+            node = renpy.game.script.lookup(context.current)
+            for name in vita_upcoming_images(node, context.return_stack):
+                # Speakers and other strings are not in the image table.
+                try:
+                    vita_image_size(name)
+                except KeyError:
+                    continue
+                image = renpy.display.im.Image("images/{}.webp".format(name))
+                if image not in cache.cache:
+                    budget -= 1
+                cache.preload_image(image)
+                if not budget:
+                    break
+        except Exception:
+            # Loading ahead is optional: the image loads when it is shown.
+            pass
+        return False
+
+    config.expensive_predict_callbacks.append(vita_preload_images)
+
     # Directional controller events may only move focus while a menu or a
     # choice screen is active. This matters after suspend/resume, when SDL can
     # deliver a stale stick/D-pad repeat that would otherwise focus one of the
