@@ -390,7 +390,11 @@ init 900 python:
             cache = renpy.display.im.cache
             budget = VITA_PRELOAD_IMAGES
             node = renpy.game.script.lookup(context.current)
+            seen = set()
             for name in vita_upcoming_images(node, context.return_stack):
+                if name in seen:
+                    continue
+                seen.add(name)
                 # Speakers and other strings are not in the image table.
                 try:
                     vita_image_size(name)

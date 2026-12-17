@@ -1,7 +1,9 @@
 """Small host-side regressions for the Vita runtime and build."""
+import re
 import textwrap
 import unittest
 from pathlib import Path
+from types import SimpleNamespace as NS
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "port/game"
@@ -29,3 +31,14 @@ class VitaTests(unittest.TestCase):
         slots[0] = {"name": "saved"}
         exec(scene.splitlines()[-1].strip().removeprefix("$ "), env)
         self.assertEqual(slots[0], {"name": "saved"})
+
+    def test_preload_distinct(self):
+        queued = []
+        cache = NS(cache={}, preload_image=queued.append)
+        renpy = NS(context=NS, display=NS(im=NS(cache=cache, Image=str)),
+                   game=NS(context=lambda: NS(current=1, return_stack=[]), script=NS(lookup=str)))
+        env = dict(renpy=renpy, re=re, vita_image_size=lambda name: (1, 1))
+        exec(section("vita_ui.rpy", "    VITA_PRELOAD_IMAGES =", "    config.expensive_predict_callbacks.append"), env)
+        env["vita_upcoming_images"] = lambda *args: iter(["tk0003a_l", "tk0003a_l", "tk0009a", "extra"])
+        env["vita_preload_images"]()
+        self.assertEqual(queued, ["images/tk0003a_l.webp", "images/tk0009a.webp"])
