@@ -3004,7 +3004,7 @@ label l7_1_sunflower_05bdc:
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
     $ bgi_push_dword(0)
-    $ bgi_push_dword(0)
+    $ bgi_push_dword(bgi_sunflower_slot())
     call bgi_f_308
     $ bgi_line('7-1_SunFlower.bss', '1053')
     $ bgi_push_dword(1)

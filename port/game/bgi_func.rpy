@@ -508,6 +508,8 @@ transform bgitrans_f_236(t, x, y, dx, dy, cnt):
 
     repeat cnt
 
+# Old saves can lack hidden slots. Each guard and its Python block
+# replace three assignments to preserve the node serials used by saves.
 label bgi_f_236:
     $ p7 = bgi_stack.pop()
     $ p6 = bgi_stack.pop()
@@ -517,9 +519,12 @@ label bgi_f_236:
     $ p2 = bgi_stack.pop()
     $ p1 = bgi_stack.pop()
 
-    $ bgi_img = bgi_char_pos[p7]["name"]
-    $ bgi_tag = str(p7)
-    $ bgi_x2 = bgi_char_pos[p7]["x2"]
+    if bgi_char_pos[p7] == 0:
+        return
+    python:
+        bgi_img = bgi_char_pos[p7]["name"]
+        bgi_tag = str(p7)
+        bgi_x2 = bgi_char_pos[p7]["x2"]
     $ bgi_y2 = bgi_char_pos[p7]["y2"]
 
     $ bgi_shake_time = 0.5*p5/p6
@@ -871,9 +876,12 @@ label bgi_f_2c4:
     if bgi_sakura == 1:
         $ p0 = bgi_stack.pop()
 
-    $ bgi_trans_time = p2/1000.0
-    $ bgi_r2 = -1 * p3
-    $ bgi_x2 = p6 - bgi_char_pos[p8]["xa"]
+    if bgi_char_pos[p8] == 0:
+        return
+    python:
+        bgi_trans_time = p2/1000.0
+        bgi_r2 = -1 * p3
+        bgi_x2 = p6 - bgi_char_pos[p8]["xa"]
     $ bgi_y2 = p5 - bgi_char_pos[p8]["ya"]
     $ bgi_r1 = bgi_char_pos[p8]["angle"]
     $ bgi_tag = str(p8)
@@ -940,9 +948,12 @@ label bgi_f_2c8:
     if bgi_sakura == 1:
         $ p0 = bgi_stack.pop()
 
-    $ bgi_tag = str(p8)
-    $ bgi_img = bgi_char_pos[p8]["name"]
-    $ bgi_trans_time = p2/1000.0
+    if bgi_char_pos[p8] == 0:
+        return
+    python:
+        bgi_tag = str(p8)
+        bgi_img = bgi_char_pos[p8]["name"]
+        bgi_trans_time = p2/1000.0
     $ bgi_x2 = p6 - bgi_char_pos[p8]["xa"]
     $ bgi_y2 = p5 - bgi_char_pos[p8]["ya"]
 
@@ -1116,9 +1127,12 @@ label bgi_f_308:
     $ p2 = bgi_stack.pop()
     $ p1 = bgi_stack.pop()
 
-    $ bgi_trans_time = p2/1000.0
-    $ bgi_img = bgi_f30x_pos[p10]["name"]
-    $ bgi_tag = str(p10)
+    if bgi_f30x_pos[p10] == 0:
+        return
+    python:
+        bgi_trans_time = p2/1000.0
+        bgi_img = bgi_f30x_pos[p10]["name"]
+        bgi_tag = str(p10)
     $ bgi_zorder = bgi_f30x_pos[p10]["z"]
     $ bgi_x2 = p9
     $ bgi_y2 = p8
@@ -1159,9 +1173,12 @@ label bgi_f_30c:
     $ p1 = bgi_stack.pop()
 
 
-    $ bgi_tag = str(p2)
-    $ bgi_img = bgi_f30x_pos[p2]["name"]
-    $ bgi_trans_time = vita_image_size(bgi_img)[0]/abs(p1)
+    if bgi_f30x_pos[p2] == 0:
+        return
+    python:
+        bgi_tag = str(p2)
+        bgi_img = bgi_f30x_pos[p2]["name"]
+        bgi_trans_time = vita_image_size(bgi_img)[0]/abs(p1)
     $ print(bgi_trans_time)
 
     if p1 > 0:

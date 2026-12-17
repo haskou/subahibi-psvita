@@ -75,6 +75,17 @@ init python:
             return {}
         return [0] * 31
 
+    def bgi_sunflower_slot():
+        # Sunflower 1028 prepares this background without showing it. A
+        # pre-1.1 save at 1033/1041 has no scene entry to rebuild at 1052.
+        if bgi_f30x_pos[0] == 0:
+            width, height = vita_image_size("bg1037a")
+            bgi_f30x_pos[0] = {
+                "name": "bg1037a", "xanchor": 640.0 / width, "yanchor": 480.0 / height,
+                "x2": 320, "y2": 0, "z": 5, "angle": 0, "alpha": 1.0, "trig": 0,
+            }
+        return 0
+
     def bgi_shown_image_name(d):
         """
         Returns the name of the image a scene list entry shows, or None.

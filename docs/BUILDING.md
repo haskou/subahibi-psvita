@@ -111,3 +111,11 @@ Run static tooling checks with:
 ```sh
 ./docker/run.sh check
 ```
+
+### Regression checks
+
+Run the host tests from the repository root with Python 3.10 or later.
+
+```sh
+python3 -m unittest discover -s tests
+```
