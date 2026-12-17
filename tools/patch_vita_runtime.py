@@ -319,10 +319,10 @@ READ_ONCE_REPLACEMENTS = (
         try:
             with open(os.path.join(renpy.config.gamedir, SCRIPT_BUNDLE), "rb") as f:
                 bundle = zipfile.ZipFile(io.BytesIO(f.read()))
-            for name in bundle.namelist():
-                self.script_bundle[name] = bundle.read(name)
-        except Exception:
-            pass
+            with bundle:
+                self.script_bundle = {name: bundle.read(name) for name in bundle.namelist()}
+        except Exception as error:
+            renpy.display.log.write("Cannot read %s, using individual scripts: %r" % (SCRIPT_BUNDLE, error))
 
     def load_file(self, dir, fn, filedata=None): # @ReservedAssignment
 ''',

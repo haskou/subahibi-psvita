@@ -1,12 +1,20 @@
 """Small host-side regressions for the Vita runtime and build."""
+import io
+import os
 import re
+import sys
+import tempfile
 import textwrap
 import unittest
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "port/game"
+sys.path.insert(0, str(ROOT / "tools"))
+import patch_vita_runtime as patch
+import validate_vpk
 
 
 def section(filename, start, end):
@@ -42,3 +50,35 @@ class VitaTests(unittest.TestCase):
         env["vita_upcoming_images"] = lambda *args: iter(["tk0003a_l", "tk0003a_l", "tk0009a", "extra"])
         env["vita_preload_images"]()
         self.assertEqual(queued, ["images/tk0003a_l.webp", "images/tk0009a.webp"])
+
+    def test_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "game/cache").mkdir(parents=True)
+            (root / "renpy/common").mkdir(parents=True)
+            script = root / "game/script.rpyc"
+            script.write_bytes(b"current")
+            (root / "renpy/common/_errorhandling.rpymc").write_bytes(b"common")
+            patch.write_script_bundle(root)
+            errors = []
+            validate_vpk.validate_script_bundle(root, errors)
+            self.assertFalse(errors)
+            script.write_bytes(b"changed")
+            validate_vpk.validate_script_bundle(root, errors)
+            self.assertTrue(errors)
+            (root / "game/cache/scripts.zip").write_bytes(b"broken")
+            errors.clear()
+            validate_vpk.validate_script_bundle(root, errors)
+            self.assertTrue(errors)
+
+    def test_bundle_fallback(self):
+        messages = []
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(io=io, zipfile=zipfile, os=os, SCRIPT_BUNDLE="missing.zip",
+                       renpy=NS(config=NS(gamedir=tmp), display=NS(log=NS(write=messages.append))))
+            code = patch.READ_ONCE_REPLACEMENTS[2][1].split("    def load_file(")[0]
+            exec(textwrap.dedent(code), env)
+            loader = NS()
+            env["load_script_bundle"](loader)
+            self.assertEqual(loader.script_bundle, {})
+            self.assertTrue(messages)

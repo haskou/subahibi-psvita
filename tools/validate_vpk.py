@@ -48,6 +48,7 @@ REQUIRED_FILES = {
     "game/cache/bytecode.rpyb",
     "game/cache/pyanalysis.rpyb",
     "game/cache/screens.rpyb",
+    "game/cache/scripts.zip",
     "game/vita_image_sizes.txt",
 } | REQUIRED_MODULES
 FORBIDDEN_RUNTIME_TRANSLATION_FILES = {
@@ -160,6 +161,26 @@ def rpyc_strings(data: bytes, slot: int = 1) -> list[str]:
         ]
 
 
+def validate_script_bundle(staging: Path, errors: list[str]) -> None:
+    """The loader uses these copies in preference to the loose scripts."""
+    expected = {
+        root.name + "/" + path.name: path
+        for root in (staging / "game", staging / "renpy/common")
+        for path in root.glob("*.rpyc")
+    }
+    expected["common/_errorhandling.rpymc"] = staging / "renpy/common/_errorhandling.rpymc"
+    try:
+        with zipfile.ZipFile(staging / "game/cache/scripts.zip") as bundle:
+            if sorted(bundle.namelist()) != sorted(expected):
+                errors.append("startup script bundle has missing, extra or duplicate entries")
+                return
+            for name, path in expected.items():
+                if bundle.read(name) != path.read_bytes():
+                    errors.append("startup script bundle content mismatch: %s" % name)
+    except (OSError, zipfile.BadZipFile, RuntimeError, EOFError, zlib.error) as error:
+        errors.append("cannot read startup script bundle: %s" % error)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--vpk", type=Path, default=DEFAULT_VPK)
@@ -182,6 +203,7 @@ def main() -> int:
     if vpk.stat().st_size >= 2**31:
         errors.append("VPK exceeds the 2-GiB VitaShell safety limit")
 
+    validate_script_bundle(staging, errors)
     staging_files = {
         path.relative_to(staging).as_posix(): path
         for path in staging.rglob("*")
@@ -288,6 +310,8 @@ def main() -> int:
             errors.append("runtime core still probes the desktop NVDRS driver")
         if b"mount_lazy_archives" not in loader_member:
             errors.append("runtime loader lacks the lazy audio archive patch")
+        if b"cache/scripts.zip" not in script_member:
+            errors.append("runtime script lacks the startup script bundle patch")
         if b"cache/bytecode-%s.rpyb" not in script_member:
             errors.append("runtime script lacks the per-module bytecode cache patch")
 
