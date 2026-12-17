@@ -44,7 +44,7 @@ least 2.3 GB free on `ux0:`. Full instructions and checksum verification are in
 
 ## Build
 
-Docker is the only build dependency. The clone contains all 132 editable
+Docker is the only build dependency. The clone contains all 133 editable
 Ren'Py source modules, and Git LFS supplies the two media archives. The Docker
 base image and the Python tools are pinned by digest/hash, and identical inputs
 produce byte-identical media archives:

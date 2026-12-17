@@ -3,7 +3,7 @@
 ## Requirements
 
 - Docker with Linux/amd64 container support.
-- `port/game/`: all 132 editable English Ren'Py source modules, fonts and GUI resources.
+- `port/game/`: all 133 editable English Ren'Py source modules, fonts and GUI resources.
 - Git LFS data fetched for the clone:
   - `port/game-audio.zip`: 33,435 Ogg Vorbis files;
   - `port/game-images.zip`: 4,908 WebP files at the game's logical resolution.

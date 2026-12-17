@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -82,3 +83,20 @@ class VitaTests(unittest.TestCase):
             env["load_script_bundle"](loader)
             self.assertEqual(loader.script_bundle, {})
             self.assertTrue(messages)
+
+    def test_save_with_epoch_clock(self):
+        info = zipfile.ZipInfo
+        self.addCleanup(setattr, info, "__init__", info.__init__)
+        self.addCleanup(lambda: info.__dict__.get("vita_clamped") and delattr(info, "vita_clamped"))
+        env = {}
+        exec(section("vita_saves.rpy", "    def vita_clamp_zip_dates", "    vita_clamp_zip_dates()"), env)
+        env["vita_clamp_zip_dates"]()
+        env["vita_clamp_zip_dates"]()
+        # The Vita's Python 2.7 writestr() stamps names this way; the clock read
+        # "Thu Jan 1 03:14:25 1970" in the reported traceback.
+        stamped = zipfile.ZipInfo(filename="json", date_time=time.localtime(11665.0)[:6])
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as save:
+            save.writestr(stamped, b"{}")
+        self.assertEqual(zipfile.ZipFile(stream).getinfo("json").date_time, (1980, 1, 1, 0, 0, 0))
+        self.assertEqual(zipfile.ZipInfo("log", (2026, 12, 17, 9, 30, 0)).date_time, (2026, 12, 17, 9, 30, 0))

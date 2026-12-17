@@ -125,8 +125,8 @@ def main() -> int:
     if missing_required:
         errors.append("required files missing: %s" % ", ".join(missing_required))
     source_count = sum(relative.endswith((".rpy", ".rpym")) for relative in actual_files)
-    if source_count != 133:
-        errors.append("expected 133 Ren'Py/module sources, found %d" % source_count)
+    if source_count != 134:
+        errors.append("expected 134 Ren'Py/module sources, found %d" % source_count)
     compiled = sorted(
         relative for relative in actual_files
         if relative.endswith((".rpyc", ".rpymc"))

@@ -77,7 +77,7 @@ def main() -> int:
         raise FileNotFoundError("missing game archive(s): %s" % ", ".join(missing))
     inputs = {path.name: fingerprint(path) for path in archives}
     inputs["port/game"] = tree_sha256(args.sources)
-    expected = {"rpy": 132, "audio": 33435, "images": 4908}
+    expected = {"rpy": 133, "audio": 33435, "images": 4908}
     marker = args.output / MARKER
     if marker.is_file():
         state = json.loads(marker.read_text(encoding="utf-8"))
@@ -108,7 +108,7 @@ def main() -> int:
         if temporary.exists():
             shutil.rmtree(temporary)
         raise
-    print("prepared 132 Ren'Py sources, 4,908 images and 33,435 audio files")
+    print("prepared 133 Ren'Py sources, 4,908 images and 33,435 audio files")
     return 0
 
 

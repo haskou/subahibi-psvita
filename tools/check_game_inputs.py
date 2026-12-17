@@ -28,7 +28,7 @@ def main() -> int:
         if not (GAME / relative).is_file():
             errors.append("missing prepared game file: %s" % relative)
     checks = {
-        "Ren'Py source files": (len(list(GAME.glob("*.rpy"))), 132),
+        "Ren'Py source files": (len(list(GAME.glob("*.rpy"))), 133),
         "prepared WebP images": (len(list((GAME / "images").rglob("*.webp"))), 4908),
         "prepared Ogg audio files": (len(list((GAME / "audio").rglob("*.ogg"))), 33435),
     }
