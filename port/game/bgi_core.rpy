@@ -336,10 +336,23 @@ init python:
         p1 = bgi_stack.pop()
         p2 = bgi_stack.pop()
         persistent.global_var[p1] = p2
+        if 230 <= p1 <= 238 and p2:
+            renpy.save_persistent()
+
+    def bgi_global_value(index):
+        flags = persistent.global_var
+        # Older saves can have a later unlock without the chapter menu flag.
+        # The two main Rabbit-Hole endings also record completion in the
+        # credits, before their callers set 230 and 231. Ignore the alternate
+        # ending (210) and leave the stored values untouched.
+        if index == 230:
+            return int(flags[211] or flags[212] or any(flags[230:239]))
+        if index == 231:
+            return flags[231] or flags[212]
+        return flags[index]
 
     def bgi_f_0e7():
-        p1 = bgi_stack.pop()
-        bgi_stack.append(persistent.global_var[p1])
+        bgi_stack.append(bgi_global_value(bgi_stack.pop()))
 
     def bgi_f_0f0():
         _window_hide(trans=0, auto=False)
@@ -631,7 +644,7 @@ init python:
         bgi_choices.clear()
         bgi_choices.append(("Down the Rabbit-Hole II",0))
 
-        if persistent.global_var[231]:
+        if bgi_global_value(231):
             bgi_choices.append(("It\'s my own Invention",1))
         if persistent.global_var[232]:
             bgi_choices.append(("Looking-glass Insects",2))

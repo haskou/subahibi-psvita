@@ -25,6 +25,34 @@ def section(filename, start, end):
 
 
 class VitaTests(unittest.TestCase):
+    def test_chapter_progress(self):
+        flags = [0] * 256
+        stack, saved = [], []
+        env = dict(persistent=NS(global_var=flags), bgi_stack=stack,
+                   renpy=NS(save_persistent=lambda: saved.append(flags.copy())))
+        exec(section("bgi_core.rpy", "    def bgi_f_0e6", "    def bgi_f_0f0"), env)
+
+        def read(index):
+            stack.append(index)
+            env["bgi_f_0e7"]()
+            return stack.pop()
+
+        for flag in (None, 210, 220, 211, 212, *range(230, 239)):
+            with self.subTest(flag=flag):
+                flags[:] = [0] * 256
+                if flag is not None:
+                    flags[flag] = 1
+                self.assertEqual(read(230), flag not in (None, 210, 220))
+                self.assertEqual(read(231), flag in (212, 231))
+        self.assertEqual(saved, [])
+        stack.extend([7, 100])
+        env["bgi_f_0e6"]()
+        self.assertEqual(read(100), 7)
+        self.assertEqual(saved, [])
+        stack.extend([1, 231])
+        env["bgi_f_0e6"]()
+        self.assertEqual(saved, [flags])
+
     def test_sunflower_old_save(self):
         slots = [0] * 31
         env = dict(bgi_f30x_pos=slots, vita_image_size=lambda name: (1280, 960))
