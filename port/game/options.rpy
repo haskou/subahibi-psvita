@@ -24,7 +24,7 @@ define gui.show_name = True
 
 
 
-define config.version = "1.2.2"
+define config.version = "1.2.3-rc.1"
 
 
 
