@@ -53,6 +53,17 @@ class VitaTests(unittest.TestCase):
         env["bgi_f_0e6"]()
         self.assertEqual(saved, [flags])
 
+    def test_chapter_shards_fit_game_area(self):
+        env = {}
+        exec(section("bgi_core.rpy", "    chapter_numbers =", "    def bgi_f_169"), env)
+        self.assertEqual(len(env["chapter_numbers"]), 9)
+        for count in range(1, 10):
+            positions = [env["chapter_position"](slot, count) for slot in range(count)]
+            for slot, (x, y) in enumerate(positions):
+                self.assertTrue(0 <= x <= 1280 - 600 and 0 <= y <= 960 - 180)
+                for other_x, other_y in positions[:slot]:
+                    self.assertTrue(abs(other_x - x) >= 600 or abs(other_y - y) >= 180)
+
     def test_sunflower_old_save(self):
         slots = [0] * 31
         env = dict(bgi_f30x_pos=slots, vita_image_size=lambda name: (1280, 960))

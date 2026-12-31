@@ -637,6 +637,37 @@ init python:
         bgi_stack.append(user_choice)
         bgi_choices.clear()
 
+    class ChapterShard(renpy.Displayable):
+        """Draw a reusable glass button at the game's 1280x960 layout scale."""
+        def __init__(self, variant, focused):
+            super(ChapterShard, self).__init__()
+            self.variant = variant
+            self.focused = focused
+
+        def render(self, width, height, st, at):
+            result = renpy.Render(600, 180)
+            canvas = result.canvas()
+            points = (
+                ((0, 144), (95, 29), (599, 0), (542, 132), (146, 179)),
+                ((0, 124), (108, 20), (599, 0), (543, 146), (61, 179)),
+            )[self.variant]
+            canvas.polygon("#06558bf5" if self.focused else "#071838d9", points)
+            canvas.polygon("#83ebff70", [points[0], points[1], (100, 67)])
+            canvas.polygon("#d5ffff60", [points[2], points[3], (534, 101)])
+            canvas.lines("#caffff" if self.focused else "#deefffa0", True,
+                         points, 4 if self.focused else 1)
+            return result
+
+    chapter_shards = tuple((ChapterShard(i, False), ChapterShard(i, True))
+                           for i in range(2))
+    chapter_numbers = ("II", "III", "IV", "V", "VI", "VII", "END", "END", "END")
+
+    def chapter_position(slot, count):
+        # The first five slots run down the right. Keep the left logo clear.
+        if slot < 5:
+            return (655, 15 + slot * (235 if count <= 4 else 187))
+        return (22, 15 + (slot - 5) * 187)
+
     def bgi_f_169():
         renpy.show('sgscslct990000',tag='30',zorder=0)
         renpy.music.play('audio/bgm019.ogg', channel="music", fadein=1.0,relative_volume=1.0)
@@ -661,7 +692,9 @@ init python:
         if persistent.global_var[238]:
             bgi_choices.append(("End Sky II",8))
 
-        user_choice = renpy.display_menu(bgi_choices)
+        # Use the same choice screen so Vita D-pad navigation stays active.
+        chapter_ids = tuple(value for caption, value in bgi_choices)
+        user_choice = renpy.display_menu(bgi_choices, scope={"chapter_ids": chapter_ids})
         renpy.music.stop(channel="music",fadeout=1.0)
         renpy.scene()
         renpy.scene(layer='f30x')

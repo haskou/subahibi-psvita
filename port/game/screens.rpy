@@ -198,12 +198,38 @@ style input:
 
 
 
-screen choice(items):
-    style_prefix "choice"
+screen choice(items, chapter_ids=None):
+    if chapter_ids is not None:
+        for slot, item in enumerate(items):
+            button:
+                pos chapter_position(slot, len(items))
+                xysize (600, 180)
+                padding (0, 0)
+                background chapter_shards[slot % 2][0]
+                hover_background chapter_shards[slot % 2][1]
+                focus_mask True
+                default_focus slot == len(items) - 1
+                action item.action
+                text chapter_numbers[chapter_ids[slot]]:
+                    font "DejaVuSans.ttf"
+                    size 25
+                    color "#bcf6ff"
+                    pos (304, 53)
+                    anchor (0.5, 0.5)
+                text item.caption:
+                    font "DejaVuSans.ttf"
+                    italic True
+                    size 34
+                    color "#ffffff"
+                    outlines [(1, "#122e5d", 0, 1)]
+                    pos (304, 98)
+                    anchor (0.5, 0.5)
+    else:
+        style_prefix "choice"
+        vbox:
+            for i in items:
+                textbutton i.caption action i.action
 
-    vbox:
-        for i in items:
-            textbutton i.caption action i.action
 
 
 
